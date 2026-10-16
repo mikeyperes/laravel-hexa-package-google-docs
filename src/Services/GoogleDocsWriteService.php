@@ -227,14 +227,18 @@ class GoogleDocsWriteService
         ];
     }
 
-    public function createDocumentFromHtml(string $title, string $html, ?string $folderId = null, ?string $accountId = null): array
+    /**
+     * $publicEditable false keeps the new Doc private to its owner and the shared
+     * folder (client manuscripts); true keeps the article default of anyone-with-link editing.
+     */
+    public function createDocumentFromHtml(string $title, string $html, ?string $folderId = null, ?string $accountId = null, bool $publicEditable = true): array
     {
         $writer = $this->forAccount($accountId ?? $this->accountId());
-        return $writer->export(null, $title, $html, false, $folderId);
+        return $writer->export(null, $title, $html, false, $folderId, $publicEditable);
     }
-    public function updateDocumentFromHtml(string $id, string $title, string $html): array { return $this->export($id, $title, $html, true); }
+    public function updateDocumentFromHtml(string $id, string $title, string $html, bool $publicEditable = true): array { return $this->export($id, $title, $html, true, null, $publicEditable); }
 
-    public function export(?string $id, string $title, string $html, bool $preserve = false, ?string $folderId = null): array
+    public function export(?string $id, string $title, string $html, bool $preserve = false, ?string $folderId = null, bool $publicEditable = true): array
     {
         $token = $this->token(); if (!($token["success"] ?? false)) return $token;
         if (trim(strip_tags($html)) === "") return ["success" => false, "message" => "Google Doc export requires non-empty article content."];
@@ -259,10 +263,10 @@ class GoogleDocsWriteService
         $meta = $this->meta($id, (string) $token["access_token"]); if (!($meta["success"] ?? false)) return $meta;
         $folder = $this->resolveDocumentFolder((array) ($meta["file"] ?? []), (string) $token["access_token"]);
         $shared = $this->ensureOwnerAccess($id, (string) $token["access_token"], (string) ($meta["file"]["owner_email"] ?? ""), (string) ($token["connected_email"] ?? ""));
-        $public = $this->ensurePublicEditableAccess($id, (string) $token["access_token"]);
+        $public = $publicEditable ? $this->ensurePublicEditableAccess($id, (string) $token["access_token"]) : ["success" => true, "role" => null];
         if (!($public["success"] ?? false)) { if (!$preserve) $this->deleteDocument($id, true); return ["success" => false, "message" => (string) ($public["message"] ?? "Failed to make the Google Doc publicly editable by link.")]; }
         if ($preserve && $previousId && $previousId !== $id) { $this->deleteDocument($previousId, true); }
-        return ["success" => true, "account_id" => $this->accountId(), "message" => $preserve ? "Google Doc updated successfully." : "Google Doc created successfully.", "document_id" => $id, "normalized_url" => "https://docs.google.com/document/d/" . $id . "/edit", "web_view_link" => (string) ($meta["file"]["web_view_link"] ?? ""), "owner_email" => (string) ($meta["file"]["owner_email"] ?? ""), "connected_email" => (string) ($token["connected_email"] ?? ""), "shared_with_requested_owner" => $shared, "public_editable" => true, "public_role" => (string) ($public["role"] ?? "writer"), "public_access" => "anyone_with_link", "master_folder_id" => (string) ($folder["id"] ?? ""), "master_folder_name" => (string) ($folder["name"] ?? ""), "master_folder_url" => (string) ($folder["web_view_link"] ?? ""), "formatting_verified" => true, "formatting" => $formatting, "file" => $meta["file"], "inserted_images" => (int) ($insertedImages["inserted_images"] ?? 0)];
+        return ["success" => true, "account_id" => $this->accountId(), "message" => $preserve ? "Google Doc updated successfully." : "Google Doc created successfully.", "document_id" => $id, "normalized_url" => "https://docs.google.com/document/d/" . $id . "/edit", "web_view_link" => (string) ($meta["file"]["web_view_link"] ?? ""), "owner_email" => (string) ($meta["file"]["owner_email"] ?? ""), "connected_email" => (string) ($token["connected_email"] ?? ""), "shared_with_requested_owner" => $shared, "public_editable" => $publicEditable, "public_role" => $publicEditable ? (string) ($public["role"] ?? "writer") : null, "public_access" => $publicEditable ? "anyone_with_link" : "restricted", "master_folder_id" => (string) ($folder["id"] ?? ""), "master_folder_name" => (string) ($folder["name"] ?? ""), "master_folder_url" => (string) ($folder["web_view_link"] ?? ""), "formatting_verified" => true, "formatting" => $formatting, "file" => $meta["file"], "inserted_images" => (int) ($insertedImages["inserted_images"] ?? 0)];
     }
 
 
