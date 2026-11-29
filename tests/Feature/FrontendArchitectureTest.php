@@ -29,19 +29,14 @@ class FrontendArchitectureTest extends TestCase
         $this->assertStringNotContainsString("window.googleDocsSettings = function", $view);
     }
 
-    public function test_oauth_setup_copy_distinguishes_app_files_from_existing_drive_content(): void
+    public function test_oauth_setup_guides_users_through_the_integrated_reconnect_flow(): void
     {
         $root = dirname(__DIR__, 2);
-        $view = (string) file_get_contents($root . "/resources/views/settings/index.blade.php");
+        $view = (string) file_get_contents($root.'/resources/views/settings/index.blade.php');
 
-        $this->assertStringContainsString(
-            'https://www.googleapis.com/auth/documents https://www.googleapis.com/auth/drive.file',
-            $view
-        );
-        $this->assertStringContainsString(
-            'https://www.googleapis.com/auth/documents https://www.googleapis.com/auth/drive',
-            $view
-        );
-        $this->assertStringContainsString('pre-existing or shared folder', $view);
+        $this->assertStringContainsString('How to reconnect', $view);
+        $this->assertStringContainsString('@click="refreshToken(account.id)"', $view);
+        $this->assertStringContainsString("route('settings.google-docs.oauth.callback')", $view);
+        $this->assertStringContainsString('Google Docs and Google Drive are both checked', $view);
     }
 }
