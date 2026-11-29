@@ -5,6 +5,7 @@ namespace hexa_package_google_docs\Services;
 use Google\Client;
 use Google\Service\Oauth2;
 use hexa_core\Models\Setting;
+use hexa_core\Security\Http\SafeOutboundGuzzleClient;
 use hexa_core\Services\CredentialService;
 use Illuminate\Contracts\Session\Session;
 use Illuminate\Support\Str;
@@ -141,6 +142,7 @@ class GoogleDocsOAuthService
         }
 
         $client = new Client();
+        $client->setHttpClient(app(SafeOutboundGuzzleClient::class)->create($client->getConfig('base_path')));
         $client->setApplicationName('Hexa Google Docs');
         $client->setClientId($clientId);
         $client->setClientSecret($clientSecret);

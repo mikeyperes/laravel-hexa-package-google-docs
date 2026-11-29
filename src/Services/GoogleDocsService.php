@@ -3,9 +3,8 @@
 namespace hexa_package_google_docs\Services;
 
 use hexa_core\Models\Setting;
+use hexa_core\Security\Http\SafeOutboundHttpClient;
 use hexa_core\Services\GenericService;
-use Illuminate\Http\Client\Response;
-use Illuminate\Support\Facades\Http;
 use Throwable;
 
 class GoogleDocsService
@@ -73,19 +72,20 @@ class GoogleDocsService
         $format = $this->normalizeFormat($format);
         $exportUrl = $this->buildExportUrl($documentId, $format);
         try {
-            $response = Http::timeout($this->timeoutSeconds())
-                ->withOptions(['stream' => true])
-                ->withHeaders([
+            $response = app(SafeOutboundHttpClient::class)->request('GET', $exportUrl, [
+                'timeout' => $this->timeoutSeconds(),
+                'max_bytes' => $this->maxResponseBytes(),
+                'max_redirects' => 5,
+                'headers' => [
                     'User-Agent' => $this->userAgent(),
                     'Accept' => $format === 'html' ? 'text/html,text/plain;q=0.9,*/*;q=0.8' : 'text/plain,*/*;q=0.8',
-                ])
-                ->get($exportUrl);
+                ],
+            ]);
         } catch (Throwable) {
             return $this->responseFailure($documentId, $format, $exportUrl);
         }
 
         if (! $response->successful()) {
-            $this->closeResponseBody($response);
             $apiFallback = $this->fetchWithAuthenticatedDrive($documentId, $format);
             if (($apiFallback['success'] ?? false) === true) {
                 return $apiFallback;
@@ -96,19 +96,19 @@ class GoogleDocsService
 
             return [
                 'success' => false,
-                'message' => 'Google Docs export returned HTTP '.$response->status().'.',
+                'message' => 'Google Docs export returned HTTP '.$response->status.'.',
                 'document_id' => $documentId,
                 'format' => $format,
                 'export_url' => $exportUrl,
             ];
         }
 
-        $content = $this->readBoundedBody($response);
-        if ($content === null) {
+        $contentLength = trim(implode(', ', $response->headerValues('Content-Length')));
+        if (ctype_digit($contentLength) && (int) $contentLength > $this->maxResponseBytes()) {
             return $this->responseFailure($documentId, $format, $exportUrl);
         }
 
-        $content = $this->stripBom($content);
+        $content = $this->stripBom($response->body);
         if (trim($content) === '') {
             $apiFallback = $this->fetchWithAuthenticatedDrive($documentId, $format);
             if (($apiFallback['success'] ?? false) === true) {
@@ -135,7 +135,7 @@ class GoogleDocsService
             'normalized_url' => $this->normalizeDocumentUrl($documentId),
             'export_url' => $exportUrl,
             'format' => $format,
-            'mime_type' => (string) $response->header('Content-Type', ''),
+            'mime_type' => implode(', ', $response->headerValues('Content-Type')),
             'byte_length' => strlen($content),
             'title' => $this->detectTitle($content, $format),
             'content' => $content,
@@ -198,51 +198,6 @@ class GoogleDocsService
         return in_array($format, ['txt', 'html'], true) ? $format : $this->defaultFormat();
     }
 
-    private function readBoundedBody(Response $response): ?string
-    {
-        $maxBytes = $this->maxResponseBytes();
-        $contentLength = trim((string) $response->header('Content-Length', ''));
-        if ($contentLength !== '' && ctype_digit($contentLength) && (int) $contentLength > $maxBytes) {
-            return null;
-        }
-
-        $stream = null;
-        $content = '';
-
-        try {
-            $stream = $response->toPsrResponse()->getBody();
-            while (! $stream->eof()) {
-                $remaining = $maxBytes - strlen($content);
-                $chunk = $stream->read(min(8192, $remaining + 1));
-
-                if ($chunk === '') {
-                    if ($stream->eof()) {
-                        break;
-                    }
-
-                    return null;
-                }
-
-                $content .= $chunk;
-                if (strlen($content) > $maxBytes) {
-                    return null;
-                }
-            }
-        } catch (Throwable) {
-            return null;
-        } finally {
-            if ($stream !== null) {
-                try {
-                    $stream->close();
-                } catch (Throwable) {
-                    // The bounded content or sanitized failure remains authoritative.
-                }
-            }
-        }
-
-        return $content;
-    }
-
     private function responseFailure(string $documentId, string $format, ?string $exportUrl = null): array
     {
         return [
@@ -253,15 +208,6 @@ class GoogleDocsService
             'format' => $format,
             'export_url' => $exportUrl,
         ];
-    }
-
-    private function closeResponseBody(Response $response): void
-    {
-        try {
-            $response->toPsrResponse()->getBody()->close();
-        } catch (Throwable) {
-            // The status and authenticated fallback remain authoritative.
-        }
     }
 
     protected function detectTitle(string $content, string $format): string
