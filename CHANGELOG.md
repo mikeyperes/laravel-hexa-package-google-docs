@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.1.23 - 2026-12-27
+- Removed: the address of one app in the name the package sends to Google until an app saves its own. Apps that sent it have it saved.
+
 ## 1.1.22 - 2026-12-27
 - Removed: the fixed address every new document was shared with. The address saved on the settings page is used; with none saved, a new document is shared with nobody else.
 

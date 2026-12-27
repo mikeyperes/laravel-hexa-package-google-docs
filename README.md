@@ -8,7 +8,7 @@ Reads, writes, formats and copies Google Docs, and checks a document's sharing a
 - Package slug: `google-docs`
 - Composer name: `hexawebsystems/laravel-hexa-package-google-docs`
 - PHP namespace: `hexa_package_google_docs`
-- Version: `1.1.22`
+- Version: `1.1.23`
 - Installed on: Billing, Code, Publish
 
 ## Required packages and tools
@@ -82,7 +82,7 @@ Changed on the settings page. For every account:
 
 - `google_docs_default_format`: `txt` or `html`. Default `txt`.
 - `google_docs_timeout_seconds`: 5 to 60. Default `15`.
-- `google_docs_user_agent`: how it names itself.
+- `google_docs_user_agent`: how it names itself to Google. Default: `HexaGoogleDocs/1.1`, without an app's address.
 - `google_docs_max_preview_chars`: 200 to 5000. Default `1600`.
 - `google_docs_default_account`: the account used when a program names none. Default `legacy`.
 
