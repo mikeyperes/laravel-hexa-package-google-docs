@@ -186,7 +186,7 @@
             </label>
             <label class="block">
                 <span class="text-sm font-medium text-gray-700">Share new documents with</span>
-                <input x-model="general.owner_email" type="email" class="mt-1 w-full rounded-lg border-gray-300 focus:border-sky-500 focus:ring-sky-500" placeholder="contact@michaelperes.com">
+                <input x-model="general.owner_email" type="email" class="mt-1 w-full rounded-lg border-gray-300 focus:border-sky-500 focus:ring-sky-500" placeholder="Leave blank to share with nobody else">
             </label>
             <label class="block md:col-span-2">
                 <span class="text-sm font-medium text-gray-700">Default Google Drive folder ID</span>

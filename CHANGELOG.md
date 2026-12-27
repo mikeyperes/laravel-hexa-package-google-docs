@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.1.22 - 2026-12-27
+- Removed: the fixed address every new document was shared with. The address saved on the settings page is used; with none saved, a new document is shared with nobody else.
+
 ## 1.1.21 - 2026-12-27
 - Changed: `composer.json` declares Hexa Core `^11.5.28`, the lowest version that holds everything this package calls. It was used without being declared.
 - Changed: `composer.json` declares `google/apiclient` `^2.15`, Google's client, which the sign-in uses.

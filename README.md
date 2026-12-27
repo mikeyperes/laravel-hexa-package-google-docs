@@ -8,7 +8,7 @@ Reads, writes, formats and copies Google Docs, and checks a document's sharing a
 - Package slug: `google-docs`
 - Composer name: `hexawebsystems/laravel-hexa-package-google-docs`
 - PHP namespace: `hexa_package_google_docs`
-- Version: `1.1.21`
+- Version: `1.1.22`
 - Installed on: Billing, Code, Publish
 
 ## Required packages and tools
@@ -86,7 +86,7 @@ Changed on the settings page. For every account:
 - `google_docs_max_preview_chars`: 200 to 5000. Default `1600`.
 - `google_docs_default_account`: the account used when a program names none. Default `legacy`.
 
-For one account, as `google_docs_<name>` for `legacy` and `google_docs_account_<id>_<name>` for the others: `auth_mode` (`public_read`, `oauth_user` or `service_account`), `owner_email` (who gets access to a new document; it does not choose the account), `default_folder_id`, `connected_email` and `label`.
+For one account, as `google_docs_<name>` for `legacy` and `google_docs_account_<id>_<name>` for the others: `auth_mode` (`public_read`, `oauth_user` or `service_account`), `owner_email` (who gets access to a new document, nobody when it is empty; it does not choose the account), `default_folder_id`, `connected_email` and `label`.
 
 The Client ID, Client secret, refresh token and service account key are kept encrypted in Core's credential store, under `google-docs` or `google-docs-<account>`.
 
