@@ -8,15 +8,15 @@ Reads, writes, formats and copies Google Docs, and checks a document's sharing a
 - Package slug: `google-docs`
 - Composer name: `hexawebsystems/laravel-hexa-package-google-docs`
 - PHP namespace: `hexa_package_google_docs`
-- Version: `1.1.20`
+- Version: `1.1.21`
 - Installed on: Billing, Code, Publish
 
 ## Required packages and tools
 
 - PHP `^8.2`.
 - `hexawebsystems/laravel-hexa-package-google-drive`, any version: the file calls behind sharing and copies, and its service account when the first account has none of its own.
-- Hexa Core: guarded web requests (`SafeOutboundHttpClient`, `SafeOutboundGuzzleClient`), encrypted credentials, settings, sign-in checks, page scripts, documentation page and the package list. Not declared in `composer.json`.
-- Google's PHP client (`Google\Client`): the Google sign-in. Not declared in `composer.json`.
+- `hexawebsystems/laravel-hexa-core` `^11.5.28`: guarded web requests (`SafeOutboundHttpClient`, `SafeOutboundGuzzleClient`), encrypted credentials, settings, sign-in checks, page scripts, documentation page and the package list.
+- `google/apiclient` `^2.15`: Google's client, for the Google sign-in.
 
 ## Features
 

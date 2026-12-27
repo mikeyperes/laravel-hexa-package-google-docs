@@ -1,12 +1,14 @@
 # Google Docs Public Reader
 
-This package is a beta public-reader for Google Docs.
+This page explains how the package reads a document and how it uses several
+Google accounts. Everything else it does is in `README.md`.
 
-- No API key required because public Google Docs expose a direct export endpoint
-- Public docs only
-- Read-only beta release
-- Supports `txt` and `html` exports
-- Main service: `hexa_package_google_docs\\Services\\GoogleDocsService`
+- A public document is read through Google's own export address, without a key.
+- A private document is read with the default account.
+- Exports: `txt` and `html`.
+- Reading: `hexa_package_google_docs\Services\GoogleDocsService`.
+- Creating, changing and deleting documents: `hexa_package_google_docs\Services\GoogleDocsWriteService`,
+  as a signed-in account.
 
 
 ## Multiple write accounts
