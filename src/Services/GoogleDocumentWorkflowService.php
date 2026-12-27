@@ -288,16 +288,15 @@ class GoogleDocumentWorkflowService
         ];
     }
 
-    /** @return array{id:string,resourceKey:string|null,url:string}|null */
+    /**
+     * The document a link names; null for a link of another site.
+     *
+     * @return array{id:string,resourceKey:string|null,url:string}|null
+     */
     private function documentReference(string $url): ?array
     {
         $url = trim($url);
-        if (filter_var($url, FILTER_VALIDATE_URL) === false) {
-            return null;
-        }
-
-        $host = strtolower((string) parse_url($url, PHP_URL_HOST));
-        if (! in_array($host, ['docs.google.com', 'drive.google.com'], true)) {
+        if (filter_var($url, FILTER_VALIDATE_URL) === false || ! $this->drive->isDriveOrDocsUrl($url)) {
             return null;
         }
 

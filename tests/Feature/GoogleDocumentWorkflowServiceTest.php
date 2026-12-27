@@ -13,9 +13,25 @@ use Tests\TestCase;
 
 final class GoogleDocumentWorkflowServiceTest extends TestCase
 {
+    /** Only a whole link to Drive or a Google document names a document; the Google Drive package decides which are. */
+    public function test_only_googles_own_links_name_a_document(): void
+    {
+        $id = '1AbCdEfGhIjKlMnOpQrStUvWxYz012345';
+        $service = new GoogleDocumentWorkflowService(app(GoogleDriveService::class), Mockery::mock(GoogleDriveApiClient::class), Mockery::mock(GoogleDocsService::class), Mockery::mock(GoogleDocsWriteService::class));
+        $named = fn (string $url): ?string => (new \ReflectionMethod($service, 'documentReference'))->invoke($service, $url)['id'] ?? null;
+
+        foreach (['https://docs.google.com/document/d/'.$id.'/edit', 'https://docs.google.com/document/u/1/d/'.$id.'/edit', 'https://drive.google.com/file/d/'.$id.'/view', 'https://drive.google.com/open?id='.$id] as $url) {
+            $this->assertSame($id, $named($url), $url);
+        }
+        foreach (['https://example.com/document/d/'.$id.'/edit', 'https://example.com/?id='.$id, 'https://drive.google.com/drive/folders/'.$id, 'docs.google.com/document/d/'.$id, $id, ''] as $url) {
+            $this->assertNull($named($url), $url);
+        }
+    }
+
     public function test_it_verifies_public_writer_access_and_scans_editorial_content(): void
     {
         $drive = Mockery::mock(GoogleDriveService::class);
+        $drive->shouldReceive('isDriveOrDocsUrl')->andReturnTrue();
         $drive->shouldReceive('resolveFileReference')->once()->andReturn([
             'id' => 'document123456789',
             'resourceKey' => null,
@@ -60,6 +76,7 @@ final class GoogleDocumentWorkflowServiceTest extends TestCase
     public function test_it_reports_the_exact_public_edit_permission_remedy(): void
     {
         $drive = Mockery::mock(GoogleDriveService::class);
+        $drive->shouldReceive('isDriveOrDocsUrl')->andReturnTrue();
         $drive->shouldReceive('resolveFileReference')->once()->andReturn([
             'id' => 'document123456789',
             'resourceKey' => null,
@@ -116,6 +133,7 @@ final class GoogleDocumentWorkflowServiceTest extends TestCase
     public function test_non_h2_headings_are_advisory_while_the_word_limit_remains_required(): void
     {
         $drive = Mockery::mock(GoogleDriveService::class);
+        $drive->shouldReceive('isDriveOrDocsUrl')->andReturnTrue();
         $drive->shouldReceive('resolveFileReference')->twice()->andReturn([
             'id' => 'document123456789',
             'resourceKey' => null,
@@ -163,6 +181,7 @@ final class GoogleDocumentWorkflowServiceTest extends TestCase
     public function test_internal_copy_uses_the_existing_google_docs_reader_and_writer(): void
     {
         $drive = Mockery::mock(GoogleDriveService::class);
+        $drive->shouldReceive('isDriveOrDocsUrl')->andReturnTrue();
         $drive->shouldReceive('resolveFileReference')->twice()->andReturn(
             [
                 'id' => 'source123456789012345',

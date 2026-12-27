@@ -7,7 +7,7 @@
     "php": "^8.2",
         "hexawebsystems/laravel-hexa-core": "^11.5.28",
         "google/apiclient": "^2.15",
-    "hexawebsystems/laravel-hexa-package-google-drive": "*"
+    "hexawebsystems/laravel-hexa-package-google-drive": "^3.4"
   },
   "autoload": {
     "psr-4": {

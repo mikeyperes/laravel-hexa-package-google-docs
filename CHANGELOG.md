@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.1.24 - 2026-12-27
+- Changed: the Google Drive package (3.4 or newer) says whether a link is in Drive or of a Google document. This package kept a list of Google's sites for that. The same links are accepted.
+
 ## 1.1.23 - 2026-12-27
 - Removed: the address of one app in the name the package sends to Google until an app saves its own. Apps that sent it have it saved.
 
