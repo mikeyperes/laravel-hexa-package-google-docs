@@ -8,7 +8,7 @@ Reads, writes, formats and copies Google Docs, and checks a document's sharing a
 - Package slug: `google-docs`
 - Composer name: `hexawebsystems/laravel-hexa-package-google-docs`
 - PHP namespace: `hexa_package_google_docs`
-- Version: `1.1.24`
+- Version: `1.1.25`
 - Installed on: Billing, Code, Publish
 
 ## Required packages and tools

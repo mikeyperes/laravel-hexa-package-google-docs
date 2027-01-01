@@ -1,6 +1,7 @@
 {
   "name": "hexawebsystems/laravel-hexa-package-google-docs",
   "description": "Shared Google Docs reading, writing, permission validation, editorial scanning, and document-copy workflows.",
+  "version": "1.1.25",
   "type": "library",
   "license": "MIT",
   "require": {

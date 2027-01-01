@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.1.25 - 2027-01-01
+- Added: `composer.json` states the version, so every application can read which version it has installed.
+
 ## 1.1.24 - 2026-12-27
 - Changed: the Google Drive package (3.4 or newer) says whether a link is in Drive or of a Google document. This package kept a list of Google's sites for that. The same links are accepted.
 
